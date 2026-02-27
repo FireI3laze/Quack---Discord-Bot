@@ -6,20 +6,20 @@ import asyncio
 import aiohttp
 from typing import List, Tuple
 
-from stats import constants, usercache
+from minecraftStats import constants, usercache
 
 # Pfad-Default (kann überschrieben werden von caller)
-STATS_DIR = os.path.join("libs", "minecraftStats")
+STATS_DIR = os.path.join("libs", "stats")
 
 # Local cache for UUID -> name lookups (Mojang or local usercache)
 UUID_CACHE = {}
 
-# USERCACHE wird vom außen bereitgestellten loader befüllt (minecraftStats.usercache)
+# USERCACHE wird vom außen bereitgestellten loader befüllt (stats.usercache)
 USERCACHE = {}
 
 # distance alias mapping is expected to be imported by callers if needed
 def get_stat_value(data: dict, stat: str) -> int:
-    stats_section = data.get("minecraftStats", {})
+    stats_section = data.get("stats", {})
     if not stats_section:
         return 0
 
@@ -115,7 +115,7 @@ def load_all_stat_keys(stats_dir: str) -> list:
         try:
             with open(os.path.join(stats_dir, filename), "r", encoding="utf-8") as fh:
                 data = json.load(fh)
-            for category, entries in data.get("minecraftStats", {}).items():
+            for category, entries in data.get("stats", {}).items():
                 for k in entries.keys():
                     keys.add(f"{category}:{k}")
         except Exception:

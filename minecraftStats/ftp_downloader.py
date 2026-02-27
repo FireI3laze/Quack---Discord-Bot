@@ -5,10 +5,10 @@ import datetime
 import ftputil
 from dotenv import load_dotenv
 
-import stats.usercache as usercache
+import minecraftStats.usercache as usercache
 
 # === FTP / Local Mode Config ===
-STATS_DIR = os.path.join("libs", "minecraftStats")
+STATS_DIR = os.path.join("libs", "stats")
 load_dotenv()
 
 FTP_ADDRESS = os.getenv("FTP_ADDRESS_DISABLE", "").strip()
@@ -19,16 +19,16 @@ LOCAL_STATS_PATH = os.getenv("LOCAL_STATS_PATH", "").strip() or STATS_DIR
 
 # === FTP Download ===
 def download_stats_via_ftp_sync():
-    """Download all minecraftStats JSONs from FTP server, or load locally if FTP is disabled."""
+    """Download all stats JSONs from FTP server, or load locally if FTP is disabled."""
     os.makedirs(STATS_DIR, exist_ok=True)
 
     if not FTP_ADDRESS:
-        print(f"📁 Using local minecraftStats directory: {LOCAL_STATS_PATH}")
+        print(f"📁 Using local stats directory: {LOCAL_STATS_PATH}")
         if not os.path.isdir(LOCAL_STATS_PATH):
-            print(f"⚠️ Local minecraftStats path not found: {LOCAL_STATS_PATH}")
+            print(f"⚠️ Local stats path not found: {LOCAL_STATS_PATH}")
             return
 
-        # Copy local minecraftStats into STATS_DIR
+        # Copy local stats into STATS_DIR
         if os.path.abspath(LOCAL_STATS_PATH) != os.path.abspath(STATS_DIR):
             for filename in os.listdir(LOCAL_STATS_PATH):
                 if filename.endswith(".json"):
@@ -38,15 +38,15 @@ def download_stats_via_ftp_sync():
                         os.remove(dst)
                     with open(src, "rb") as src_f, open(dst, "wb") as dst_f:
                         dst_f.write(src_f.read())
-            print("✅ Local minecraftStats synchronized.")
+            print("✅ Local stats synchronized.")
         else:
-            print("✅ Using existing local minecraftStats directory.")
+            print("✅ Using existing local stats directory.")
         refresh_dynamic_stats()
         return
 
     print(f"🌐 Connecting to FTP: {FTP_ADDRESS}")
     with ftputil.FTPHost(FTP_ADDRESS, FTP_USERNAME, FTP_PASS) as host:
-        ftp_stats_path = os.getenv("FTP_STATS_PATH", "/profile_lnreo/Horizon Hollow/minecraftStats")
+        ftp_stats_path = os.getenv("FTP_STATS_PATH", "/profile_lnreo/Horizon Hollow/stats")
         host.chdir(ftp_stats_path)
         for filename in host.listdir(host.curdir):
             if filename.endswith(".json"):
@@ -60,7 +60,7 @@ def download_stats_via_ftp_sync():
 
 # === Daily FTP Task ===
 async def daily_ftp_task(bot):
-    """Downloads minecraftStats daily at a specific time."""
+    """Downloads stats daily at a specific time."""
     await bot.wait_until_ready()
     TARGET_HOUR, TARGET_MINUTE = 0, 0
     mode = "FTP" if FTP_ADDRESS else "Local"
@@ -93,14 +93,14 @@ def refresh_dynamic_stats():
     DYNAMIC_STATS.clear()
     os.makedirs(STATS_DIR, exist_ok=True)
 
-    print("🔍 Scanning local minecraftStats for dynamic autocomplete...")
+    print("🔍 Scanning local stats for dynamic autocomplete...")
     for filename in os.listdir(STATS_DIR):
         if not filename.endswith(".json"):
             continue
         try:
             with open(os.path.join(STATS_DIR, filename), "r", encoding="utf-8") as f:
                 data = json.load(f)
-            stats_data = data.get("minecraftStats", {})
+            stats_data = data.get("stats", {})
             for category, entries in stats_data.items():
                 cat_name = category.split(":")[-1]
                 if cat_name not in DYNAMIC_STATS:
@@ -114,4 +114,4 @@ def refresh_dynamic_stats():
     for cat in DYNAMIC_STATS:
         DYNAMIC_STATS[cat] = sorted(DYNAMIC_STATS[cat])
 
-    print(f"✅ Loaded dynamic minecraftStats for {len(DYNAMIC_STATS)} categories.")
+    print(f"✅ Loaded dynamic stats for {len(DYNAMIC_STATS)} categories.")

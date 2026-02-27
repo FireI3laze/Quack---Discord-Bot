@@ -48,6 +48,7 @@ class VoiceTracker:
                 pair_id, pair = self.get_pair(a.id, b.id)
 
                 if not pair:
+                    print("no pair")
                     continue  # ❗ Paar existiert nicht → ignorieren
 
                 if self.should_track_pair(a, b):
